@@ -1,0 +1,22 @@
+{% set sales_table = bulletins_log_table() %}
+{% if sales_table %}
+cubes:
+  - name: sales_removals
+    sql: |
+      SELECT logs.id, logs.enterdate
+      FROM {{ sales_table | safe }} AS logs
+      WHERE {{ car_sale_conditions() | safe }}
+        AND logs.category_id = 1 AND logs.location_type = 0
+
+    dimensions:
+      - name: event_time
+        sql: enterdate
+        type: time
+
+    measures:
+      - name: sales_num
+        sql: "{{ distinct_count('{CUBE}.id') | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

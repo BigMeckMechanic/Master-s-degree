@@ -1,0 +1,15 @@
+{
+  "measures": ["filed_listings.cnt"],
+  "timeDimensions": [
+    { "dimension": "filed_listings.snapshot_date", "granularity": "month" }
+  ],
+  "filters": [
+    { "member": "filed_listings.snapshot_time", "operator": "afterOrOnDate", "values": ["2026-01-01T00:00:00.000"] },
+    { "member": "filed_listings.snapshot_time", "operator": "beforeOrOnDate", "values": ["2026-10-30T00:00:00.000"] },
+    { "member": "filed_listings.location_type", "operator": "equals", "values": ["0"] },
+    { "member": "filed_listings.new_type", "operator": "equals", "values": ["0"] },
+    { "member": "filed_listings.region_id", "operator": "equals", "values": ["54"] }
+  ],
+  "timezone": "UTC",
+  "order": { "filed_listings.snapshot_date": "asc" }
+}

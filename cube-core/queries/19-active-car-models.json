@@ -1,0 +1,51 @@
+{
+  "measures": [
+    "filed_listings.active_count"
+  ],
+  "dimensions": [
+    "filed_listings.auto_firm_id",
+    "filed_listings.auto_model_id"
+  ],
+  "filters": [
+    {
+      "member": "filed_listings.snapshot_time",
+      "operator": "afterOrOnDate",
+      "values": [
+        "2026-08-01T00:00:00.000"
+      ]
+    },
+    {
+      "member": "filed_listings.snapshot_time",
+      "operator": "beforeOrOnDate",
+      "values": [
+        "2026-10-30T00:00:00.000"
+      ]
+    },
+    {
+      "member": "filed_listings.location_type",
+      "operator": "equals",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "member": "filed_listings.new_type",
+      "operator": "equals",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "member": "filed_listings.region_id",
+      "operator": "equals",
+      "values": [
+        "54"
+      ]
+    }
+  ],
+  "order": {
+    "filed_listings.active_count": "desc"
+  },
+  "limit": 15,
+  "timezone": "UTC"
+}

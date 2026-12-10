@@ -1,0 +1,5 @@
+services:
+  cube:
+    image: cubejs/cube:v1.8.8
+    volumes:
+      - ./model:/cube/conf/model:ro

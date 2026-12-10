@@ -1,0 +1,15 @@
+{
+  "measures": [
+    "profi_filter_usage.share"
+  ],
+  "filters": [
+    {
+      "member": "profi_filter_usage.purchase_time",
+      "operator": "afterOrOnDate",
+      "values": [
+        "2026-09-01T00:00:00.000"
+      ]
+    }
+  ],
+  "timezone": "UTC"
+}

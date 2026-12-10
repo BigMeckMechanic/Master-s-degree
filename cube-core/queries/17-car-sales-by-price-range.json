@@ -1,0 +1,44 @@
+{
+  "measures": [
+    "car_sales_by_price.cardealer_sales",
+    "car_sales_by_price.private_sales",
+    "car_sales_by_price.total_sales"
+  ],
+  "dimensions": [
+    "car_sales_by_price.price_range"
+  ],
+  "filters": [
+    {
+      "member": "car_sales_by_price.sale_time",
+      "operator": "afterOrOnDate",
+      "values": [
+        "2026-01-01T00:00:00.000"
+      ]
+    },
+    {
+      "member": "car_sales_by_price.sale_time",
+      "operator": "beforeOrOnDate",
+      "values": [
+        "2026-10-30T00:00:00.000"
+      ]
+    },
+    {
+      "member": "car_sales_by_price.location_type",
+      "operator": "equals",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "member": "car_sales_by_price.new_type",
+      "operator": "equals",
+      "values": [
+        "0"
+      ]
+    }
+  ],
+  "order": {
+    "car_sales_by_price.price_range": "asc"
+  },
+  "timezone": "UTC"
+}

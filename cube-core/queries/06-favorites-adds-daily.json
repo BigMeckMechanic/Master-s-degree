@@ -1,0 +1,22 @@
+{
+  "measures": ["favorites_adds.num_fav_adds"],
+  "dimensions": ["favorites_adds.is_anon"],
+  "timeDimensions": [
+    {
+      "dimension": "favorites_adds.event_time",
+      "granularity": "day"
+    }
+  ],
+  "filters": [
+    {
+      "member": "favorites_adds.event_time",
+      "operator": "afterOrOnDate",
+      "values": ["2026-11-01"]
+    }
+  ],
+  "timezone": "UTC",
+  "order": {
+    "favorites_adds.event_time": "asc",
+    "favorites_adds.is_anon": "asc"
+  }
+}

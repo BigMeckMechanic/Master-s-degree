@@ -1,0 +1,36 @@
+{% set source = source_table('BULLETINS_TABLE') %}
+{% set tables = listing_geography_tables() %}
+{% if source and tables.snapshots %}
+cubes:
+  - name: listing_photos
+    sql: |
+      WITH snapshots AS (
+        SELECT id, {{ latest_photo_count() | safe }} AS number_of_photos
+        FROM {{ tables.snapshots | safe }}
+        GROUP BY id
+      )
+      SELECT b.category_id, COALESCE(s.number_of_photos, 0) AS value
+      FROM {{ source | safe }} AS b
+      JOIN snapshots s ON b.id = s.id
+      WHERE {{ active_listing_conditions() | safe }} AND b.location_type = 0
+
+    dimensions:
+      - name: category_id
+        sql: category_id
+        type: number
+
+    measures:
+      - name: nphotos_35_perc
+        sql: "{{ percentile('{CUBE}.value', 0.35) | safe }}"
+        type: number
+
+      - name: nphotos_median
+        sql: "{{ percentile('{CUBE}.value', 0.5) | safe }}"
+        type: number
+
+      - name: nphotos_75_perc
+        sql: "{{ percentile('{CUBE}.value', 0.75) | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

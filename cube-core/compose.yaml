@@ -1,0 +1,56 @@
+name: thesis-cube
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: thesis_demo
+      POSTGRES_USER: cube_demo
+      POSTGRES_PASSWORD: local-demo-password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-demo.sql:ro
+      - ./sql/contacts-demo.sql:/docker-entrypoint-initdb.d/02-contacts-demo.sql:ro
+      - ./sql/sales-demo.sql:/docker-entrypoint-initdb.d/03-sales-demo.sql:ro
+      - ./sql/listings-demo.sql:/docker-entrypoint-initdb.d/04-listings-demo.sql:ro
+      - ./sql/sold-car-models-demo.sql:/docker-entrypoint-initdb.d/05-sold-car-models-demo.sql:ro
+      - ./sql/listing-distributions-demo.sql:/docker-entrypoint-initdb.d/06-listing-distributions-demo.sql:ro
+      - ./sql/user-activity-demo.sql:/docker-entrypoint-initdb.d/07-user-activity-demo.sql:ro
+      - ./sql/sales-analysis-demo.sql:/docker-entrypoint-initdb.d/08-sales-analysis-demo.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, cube_demo, -d, thesis_demo]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  cube:
+    extends:
+      file: compose.cube.yaml
+      service: cube
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:4000:4000'
+    environment:
+      CUBEJS_DEV_MODE: 'true'
+      CUBEJS_API_SECRET: thesis-local-demo-secret
+      CUBEJS_DB_TYPE: postgres
+      CUBEJS_DB_HOST: postgres
+      CUBEJS_DB_PORT: '5432'
+      CUBEJS_DB_NAME: thesis_demo
+      CUBEJS_DB_USER: cube_demo
+      CUBEJS_DB_PASS: local-demo-password
+      FAVORITES_ADDS_TABLE: public.bulls_favorites_change_log
+      CONTACTS_CLICKS_TABLE: public.bulls_contacts_clicks
+      BULLETINS_LOG_TABLE: public.bulletins_log
+      BULLETIN_SNAPSHOTS_TABLE: public.bulletin_snapshots
+      CITIES_TABLE: public.cities
+      REGIONS_TABLE: public.regions
+      BULLETINS_TABLE: public.bulletins
+      DRANIKI_TABLE: public.draniki
+      BALANCE_OPERATIONS_TABLE: public.balance_operations_log
+      DEALERS_TABLE: public.dealers
+
+volumes:
+  postgres_data:

@@ -1,0 +1,35 @@
+{% set events = source_table('DRANIKI_TABLE') %}
+{% set purchases = source_table('BALANCE_OPERATIONS_TABLE') %}
+{% if events and purchases %}
+cubes:
+  - name: profi_filter_usage
+    sql: |
+      WITH first_purchase AS (
+        SELECT user_id AS myid, MIN(enterdate) AS enterdate
+        FROM {{ purchases | safe }}
+        WHERE operation_id = 393
+        GROUP BY user_id
+      ), search_params AS (
+        SELECT s.myid, s.inserttime
+        FROM {auto_search_events.sql()} AS s
+        WHERE {FILTER_PARAMS.profi_filter_usage.purchase_time.filter('s.eventdate')}
+          AND s.section = 'auto' AND s.category = 'Поиск объявлений'
+          AND s.action = 'Нажатие' AND s.label = 'Короткий фильтр: дополнительные параметры поиска'
+      )
+      SELECT f.myid, f.enterdate, CASE WHEN s.myid IS NOT NULL THEN f.myid END AS engaged_myid
+      FROM first_purchase f
+      LEFT JOIN search_params s ON f.myid = s.myid AND f.enterdate > s.inserttime
+        AND {{ first_purchase_window() | safe }}
+
+    dimensions:
+      - name: purchase_time
+        sql: enterdate
+        type: time
+
+    measures:
+      - name: share
+        sql: "CAST({{ distinct_count('{CUBE}.engaged_myid') | safe }} AS {% if listing_count_is_exact() %}double precision{% else %}double{% endif %}) / NULLIF({{ distinct_count('{CUBE}.myid') | safe }}, 0)"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

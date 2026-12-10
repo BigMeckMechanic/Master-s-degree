@@ -1,0 +1,24 @@
+{
+  "measures": [
+    "sales_removals.sales_num"
+  ],
+  "timeDimensions": [
+    {
+      "dimension": "sales_removals.event_time",
+      "granularity": "hour"
+    }
+  ],
+  "filters": [
+    {
+      "member": "sales_removals.event_time",
+      "operator": "afterOrOnDate",
+      "values": [
+        "2026-11-01T00:00:00.000"
+      ]
+    }
+  ],
+  "order": {
+    "sales_removals.event_time": "asc"
+  },
+  "timezone": "UTC"
+}

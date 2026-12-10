@@ -1,0 +1,29 @@
+{% set source = source_table('BULLETINS_TABLE') %}
+{% if source %}
+cubes:
+  - name: listing_descriptions
+    sql: |
+      SELECT b.category_id, COALESCE(length(b.info), 0) AS value
+      FROM {{ source | safe }} AS b
+      WHERE {{ active_listing_conditions() | safe }} AND b.location_type = 0
+
+    dimensions:
+      - name: category_id
+        sql: category_id
+        type: number
+
+    measures:
+      - name: descr_len_35_perc
+        sql: "{{ percentile('{CUBE}.value', 0.35) | safe }}"
+        type: number
+
+      - name: descr_len_median
+        sql: "{{ percentile('{CUBE}.value', 0.5) | safe }}"
+        type: number
+
+      - name: descr_len_75_perc
+        sql: "{{ percentile('{CUBE}.value', 0.75) | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

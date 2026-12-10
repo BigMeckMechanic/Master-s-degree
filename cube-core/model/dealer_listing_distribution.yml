@@ -1,0 +1,30 @@
+{% set source = source_table('BULLETINS_TABLE') %}
+{% if source %}
+cubes:
+  - name: dealer_listing_distribution
+    sql: |
+      SELECT b.user_id, {{ distinct_count('b.id') | safe }} AS value
+      FROM {{ source | safe }} AS b
+      WHERE {{ active_listing_conditions() | safe }}
+        AND b.dealer_id != 0 AND b.dealer_status = 2 AND b.category_id = 1 AND b.user_id != 0
+      GROUP BY b.user_id
+
+    measures:
+      - name: bulls_num_10_perc
+        sql: "{{ percentile('{CUBE}.value', 0.1) | safe }}"
+        type: number
+
+      - name: bulls_num_35_perc
+        sql: "{{ percentile('{CUBE}.value', 0.35) | safe }}"
+        type: number
+
+      - name: bulls_num_median
+        sql: "{{ percentile('{CUBE}.value', 0.5) | safe }}"
+        type: number
+
+      - name: bulls_num_75_perc
+        sql: "{{ percentile('{CUBE}.value', 0.75) | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

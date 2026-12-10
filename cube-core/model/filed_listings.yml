@@ -1,0 +1,63 @@
+{% set tables = listing_geography_tables() %}
+{% if tables.snapshots and tables.cities and tables.regions %}
+cubes:
+  - name: filed_listings
+    sql: >
+      SELECT s.inserted_time, s.inserted_date, s.location_type, s.new_type,
+             r.id AS region_id, s.id AS listing_id, s.auto_firm_id, s.auto_model_id,
+             CASE WHEN CAST(s.firstdate AS DATE) = s.inserted_date THEN s.id END AS filed_id
+      FROM {{ tables.snapshots | safe }} AS s
+      LEFT JOIN {{ tables.cities | safe }} AS c ON s.city_id = c.id
+      LEFT JOIN {{ tables.regions | safe }} AS r ON c.region_id = r.id
+      WHERE s.category_id = 1
+        AND s.bulletin_status = 0
+        AND s.pay_status > 0
+        AND s.is_deleted = false
+        AND s.is_damaged = false
+        AND s.has_no_documents = false
+
+    dimensions:
+      - name: auto_firm_id
+        sql: auto_firm_id
+        type: number
+
+      - name: auto_model_id
+        sql: auto_model_id
+        type: number
+
+      - name: snapshot_time
+        sql: inserted_time
+        type: time
+
+      - name: snapshot_date
+        sql: inserted_date
+        type: time
+
+      - name: location_type
+        sql: location_type
+        type: number
+
+      - name: new_type
+        sql: new_type
+        type: number
+
+      - name: region_id
+        sql: region_id
+        type: number
+
+    measures:
+      - name: active_count
+        sql: "{{ distinct_count('{CUBE}.listing_id') | safe }}"
+        type: number
+
+      - name: cnt
+{% if listing_count_is_exact() %}
+        sql: filed_id
+        type: count_distinct
+{% else %}
+        sql: "approx_distinct({CUBE}.filed_id)"
+        type: number
+{% endif %}
+{% else %}
+cubes: []
+{% endif %}

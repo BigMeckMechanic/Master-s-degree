@@ -1,0 +1,21 @@
+{% set contacts = contacts_clicks_table() %}
+{% if contacts %}
+cubes:
+  - name: contact_requests
+    sql: |
+      SELECT datetime, ring
+      FROM {{ contacts | safe }}
+      WHERE {{ contact_conditions() | safe }}
+
+    dimensions:
+      - name: event_time
+        sql: datetime
+        type: time
+
+    measures:
+      - name: num_rings
+        sql: "{{ distinct_count('{CUBE}.ring') | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

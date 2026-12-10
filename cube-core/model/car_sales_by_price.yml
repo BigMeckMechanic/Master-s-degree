@@ -1,0 +1,51 @@
+{% set sales_table = bulletins_log_table() %}
+{% if sales_table %}
+cubes:
+  - name: car_sales_by_price
+    sql: |
+      SELECT logs.enterdate, logs.location_type, logs.new_type, logs.bull_id,
+        CASE WHEN logs.dealer_id > 0 THEN logs.bull_id END AS cardealer_bull_id,
+        CASE WHEN logs.dealer_id = 0 THEN logs.bull_id END AS private_bull_id,
+        CASE
+          WHEN logs.price <= 500000 THEN '1) < 500 тыс.'
+          WHEN logs.price <= 1000000 THEN '2) 500 тыс. - 1 млн.'
+          WHEN logs.price <= 1500000 THEN '3) 1 млн. - 1.5 млн.'
+          WHEN logs.price <= 2000000 THEN '4) 1.5 млн. - 2 млн.'
+          WHEN logs.price <= 5000000 THEN '5) 2 млн. - 5 млн.'
+          WHEN logs.price > 5000000 THEN '6) > 5 млн.'
+        END AS price_range
+      FROM {{ sales_table | safe }} AS logs
+      WHERE {{ car_sale_conditions() | safe }} AND logs.category_id = 1
+
+    dimensions:
+      - name: sale_time
+        sql: enterdate
+        type: time
+
+      - name: location_type
+        sql: location_type
+        type: number
+
+      - name: new_type
+        sql: new_type
+        type: number
+
+      - name: price_range
+        sql: price_range
+        type: string
+
+    measures:
+      - name: cardealer_sales
+        sql: "{{ distinct_count('{CUBE}.cardealer_bull_id') | safe }}"
+        type: number
+
+      - name: private_sales
+        sql: "{{ distinct_count('{CUBE}.private_bull_id') | safe }}"
+        type: number
+
+      - name: total_sales
+        sql: "{{ distinct_count('{CUBE}.bull_id') | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

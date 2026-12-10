@@ -1,0 +1,28 @@
+{% set contacts_table = contacts_clicks_table() %}
+{% if contacts_table %}
+cubes:
+  - name: users_with_listing_activity
+    sql: >
+      SELECT user_id AS myid, datetime, 'contact' AS activity_type
+      FROM {{ contacts_table | safe }}
+      WHERE {{ contact_conditions() | safe }} AND user_id != 0
+      UNION ALL
+      SELECT myid, datetime, 'favorite' AS activity_type
+      FROM {favorites_adds.sql()} AS favorites
+      WHERE myid != 0
+
+    dimensions:
+      - name: myid
+        sql: myid
+        type: number
+
+      - name: event_time
+        sql: datetime
+        type: time
+
+      - name: activity_type
+        sql: activity_type
+        type: string
+{% else %}
+cubes: []
+{% endif %}

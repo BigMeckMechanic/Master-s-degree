@@ -1,0 +1,23 @@
+cubes:
+  - name: favorites_adds
+    sql: >
+      SELECT datetime, myid
+      FROM {{ favorites_adds_table() | safe }}
+      WHERE change_type = 'add'
+
+    dimensions:
+      - name: event_time
+        sql: datetime
+        type: time
+
+      - name: is_anon
+        sql: "CASE WHEN {CUBE}.myid = 0 THEN 1 ELSE 0 END"
+        type: number
+
+      - name: myid
+        sql: myid
+        type: number
+
+    measures:
+      - name: num_fav_adds
+        type: count

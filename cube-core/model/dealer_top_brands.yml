@@ -1,0 +1,47 @@
+{% set sales_table = bulletins_log_table() %}
+{% if sales_table %}
+cubes:
+  - name: dealer_top_brands
+    sql: |
+      WITH total_sales AS (
+        SELECT date_trunc('month', logs.enterdate) AS sale_month, logs.dealer_id,
+               logs.category_id, logs.auto_firm_id AS firm_id, max(logs.enterdate) AS sale_time,
+               {{ distinct_count('logs.bull_id') | safe }} AS cnt
+        FROM {{ sales_table | safe }} AS logs
+        WHERE {FILTER_PARAMS.dealer_top_brands.sale_time.filter('logs.enterdate')}
+          AND {{ car_sale_conditions() | safe }}
+        GROUP BY 1, 2, 3, 4
+      ), ranked AS (
+        SELECT *, ROW_NUMBER() OVER (PARTITION BY sale_month, dealer_id, category_id ORDER BY cnt DESC) AS rn
+        FROM total_sales
+      )
+      SELECT sale_month, sale_time, dealer_id, category_id, firm_id, cnt FROM ranked WHERE rn <= 5
+
+    dimensions:
+      - name: sale_month
+        sql: sale_month
+        type: time
+
+      - name: sale_time
+        sql: sale_time
+        type: time
+
+      - name: dealer_id
+        sql: dealer_id
+        type: number
+
+      - name: category_id
+        sql: category_id
+        type: number
+
+      - name: firm_id
+        sql: firm_id
+        type: number
+
+    measures:
+      - name: cnt
+        sql: "cnt"
+        type: max
+{% else %}
+cubes: []
+{% endif %}

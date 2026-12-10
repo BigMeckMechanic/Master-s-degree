@@ -1,0 +1,14 @@
+{
+  "measures": ["sold_car_models.cnt"],
+  "dimensions": ["sold_car_models.auto_firm_id", "sold_car_models.auto_model_id"],
+  "filters": [
+    { "member": "sold_car_models.sale_time", "operator": "afterOrOnDate", "values": ["2026-01-01T00:00:00.000"] },
+    { "member": "sold_car_models.sale_time", "operator": "beforeOrOnDate", "values": ["2026-10-30T00:00:00.000"] },
+    { "member": "sold_car_models.location_type", "operator": "equals", "values": ["0"] },
+    { "member": "sold_car_models.new_type", "operator": "equals", "values": ["1"] },
+    { "member": "sold_car_models.region_id", "operator": "equals", "values": ["54"] }
+  ],
+  "timezone": "UTC",
+  "order": { "sold_car_models.cnt": "desc" },
+  "limit": 10
+}

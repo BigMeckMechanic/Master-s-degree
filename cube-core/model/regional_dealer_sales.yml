@@ -1,0 +1,32 @@
+{% set dealers = source_table('DEALERS_TABLE') %}
+{% set sales_table = bulletins_log_table() %}
+{% set tables = listing_geography_tables() %}
+{% if dealers and sales_table and tables.cities and tables.regions %}
+cubes:
+  - name: regional_dealer_sales
+    sql: |
+      SELECT s.enterdate, s.region_id, s.bull_id, d.public_name AS dealer
+      FROM {sold_car_models.sql()} AS s
+      LEFT JOIN {{ dealers | safe }} AS d ON s.dealer_id = d.id
+      WHERE s.dealer_id > 0
+
+    dimensions:
+      - name: sale_time
+        sql: enterdate
+        type: time
+
+      - name: region_id
+        sql: region_id
+        type: number
+
+      - name: dealer
+        sql: dealer
+        type: string
+
+    measures:
+      - name: cnt
+        sql: "{{ distinct_count('{CUBE}.bull_id') | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

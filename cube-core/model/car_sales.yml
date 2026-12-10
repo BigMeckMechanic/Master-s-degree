@@ -1,0 +1,26 @@
+{% set sales_table = bulletins_log_table() %}
+{% if sales_table %}
+cubes:
+  - name: car_sales
+    sql: >
+      SELECT enterdate, new_type, {{ sale_lifetime_days() | safe }} AS lifetime_days
+      FROM {{ sales_table | safe }} AS logs
+      WHERE {{ car_sale_conditions() | safe }}
+        AND logs.category_id = 1 AND logs.location_type = 0
+
+    dimensions:
+      - name: sale_time
+        sql: enterdate
+        type: time
+
+      - name: new_type
+        sql: new_type
+        type: number
+
+    measures:
+      - name: lifetime
+        sql: lifetime_days
+        type: avg
+{% else %}
+cubes: []
+{% endif %}

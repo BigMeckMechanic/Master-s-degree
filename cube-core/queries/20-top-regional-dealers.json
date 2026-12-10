@@ -1,0 +1,36 @@
+{
+  "measures": [
+    "regional_dealer_sales.cnt"
+  ],
+  "dimensions": [
+    "regional_dealer_sales.dealer"
+  ],
+  "filters": [
+    {
+      "member": "regional_dealer_sales.sale_time",
+      "operator": "afterOrOnDate",
+      "values": [
+        "2026-08-01T00:00:00.000"
+      ]
+    },
+    {
+      "member": "regional_dealer_sales.sale_time",
+      "operator": "beforeOrOnDate",
+      "values": [
+        "2026-10-30T00:00:00.000"
+      ]
+    },
+    {
+      "member": "regional_dealer_sales.region_id",
+      "operator": "equals",
+      "values": [
+        "54"
+      ]
+    }
+  ],
+  "order": {
+    "regional_dealer_sales.cnt": "desc"
+  },
+  "limit": 20,
+  "timezone": "UTC"
+}

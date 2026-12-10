@@ -1,0 +1,22 @@
+{
+  "measures": [
+    "search_filter_parameters.num_rings"
+  ],
+  "dimensions": [
+    "search_filter_parameters.param"
+  ],
+  "filters": [
+    {
+      "member": "search_filter_parameters.event_date",
+      "operator": "afterOrOnDate",
+      "values": [
+        "2026-09-01T00:00:00.000"
+      ]
+    }
+  ],
+  "order": {
+    "search_filter_parameters.num_rings": "desc"
+  },
+  "limit": 10,
+  "timezone": "UTC"
+}

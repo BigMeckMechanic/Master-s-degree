@@ -1,0 +1,15 @@
+{
+  "measures": [
+    "contact_requests.num_rings"
+  ],
+  "filters": [
+    {
+      "member": "contact_requests.event_time",
+      "operator": "afterOrOnDate",
+      "values": [
+        "2026-09-01T00:00:00.000"
+      ]
+    }
+  ],
+  "timezone": "UTC"
+}

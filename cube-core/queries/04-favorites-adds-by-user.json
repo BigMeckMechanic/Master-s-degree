@@ -1,0 +1,16 @@
+{
+  "measures": ["favorites_adds.num_fav_adds"],
+  "filters": [
+    {
+      "member": "favorites_adds.myid",
+      "operator": "equals",
+      "values": ["42"]
+    },
+    {
+      "member": "favorites_adds.event_time",
+      "operator": "afterOrOnDate",
+      "values": ["2026-01-01"]
+    }
+  ],
+  "timezone": "UTC"
+}

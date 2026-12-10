@@ -1,0 +1,16 @@
+{% set sales_table = bulletins_log_table() %}
+{% if sales_table %}
+cubes:
+  - name: vin_editors
+    sql: |
+      SELECT user_id
+      FROM {{ sales_table | safe }}
+      WHERE {{ vin_week_conditions() | safe }}
+
+    measures:
+      - name: user_count
+        sql: "{{ distinct_count('{CUBE}.user_id') | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

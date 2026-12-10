@@ -1,0 +1,49 @@
+{
+  "measures": [
+    "dealer_top_brands.cnt"
+  ],
+  "dimensions": [
+    "dealer_top_brands.firm_id"
+  ],
+  "timeDimensions": [
+    {
+      "dimension": "dealer_top_brands.sale_month",
+      "granularity": "month"
+    }
+  ],
+  "filters": [
+    {
+      "member": "dealer_top_brands.sale_time",
+      "operator": "afterOrOnDate",
+      "values": [
+        "2026-08-01T00:00:00.000"
+      ]
+    },
+    {
+      "member": "dealer_top_brands.sale_time",
+      "operator": "beforeOrOnDate",
+      "values": [
+        "2026-10-30T00:00:00.000"
+      ]
+    },
+    {
+      "member": "dealer_top_brands.category_id",
+      "operator": "equals",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "member": "dealer_top_brands.dealer_id",
+      "operator": "equals",
+      "values": [
+        "138394"
+      ]
+    }
+  ],
+  "order": {
+    "dealer_top_brands.sale_month": "asc",
+    "dealer_top_brands.cnt": "desc"
+  },
+  "timezone": "UTC"
+}

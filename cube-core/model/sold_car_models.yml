@@ -1,0 +1,54 @@
+{% set sales_table = bulletins_log_table() %}
+{% set tables = listing_geography_tables() %}
+{% if sales_table and tables.cities and tables.regions %}
+cubes:
+  - name: sold_car_models
+    sql: >
+      SELECT logs.enterdate, logs.auto_firm_id, logs.auto_model_id, logs.bull_id,
+             logs.location_type, logs.new_type, logs.price, logs.dealer_id, r.id AS region_id
+      FROM {{ sales_table | safe }} AS logs
+      LEFT JOIN {{ tables.cities | safe }} AS c ON logs.city_id = c.id
+      LEFT JOIN {{ tables.regions | safe }} AS r ON c.region_id = r.id
+      WHERE {{ car_sale_conditions() | safe }} AND logs.category_id = 1
+
+    dimensions:
+      - name: sale_time
+        sql: enterdate
+        type: time
+
+      - name: auto_firm_id
+        sql: auto_firm_id
+        type: number
+
+      - name: auto_model_id
+        sql: auto_model_id
+        type: number
+
+      - name: location_type
+        sql: location_type
+        type: number
+
+      - name: new_type
+        sql: new_type
+        type: number
+
+      - name: region_id
+        sql: region_id
+        type: number
+
+    measures:
+      - name: median_price
+        sql: "{{ percentile('{CUBE}.price', 0.5) | safe }}"
+        type: number
+
+      - name: cnt
+{% if listing_count_is_exact() %}
+        sql: bull_id
+        type: count_distinct
+{% else %}
+        sql: "approx_distinct({CUBE}.bull_id)"
+        type: number
+{% endif %}
+{% else %}
+cubes: []
+{% endif %}

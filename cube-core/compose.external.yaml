@@ -1,0 +1,26 @@
+name: thesis-cube-external
+
+services:
+  cube:
+    extends:
+      file: compose.cube.yaml
+      service: cube
+    depends_on:
+      - cubestore
+    ports:
+      - '127.0.0.1:4001:4000'
+    env_file:
+      - .env.external
+    environment:
+      CUBEJS_DEV_MODE: 'false'
+      CUBEJS_CUBESTORE_HOST: cubestore
+
+  cubestore:
+    image: cubejs/cubestore:v1.8.8
+    environment:
+      CUBESTORE_REMOTE_DIR: /cube/data
+    volumes:
+      - cubestore_data:/cube/data
+
+volumes:
+  cubestore_data:

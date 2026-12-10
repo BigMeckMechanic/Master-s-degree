@@ -1,0 +1,14 @@
+{
+  "measures": [
+    "listing_photos.nphotos_35_perc",
+    "listing_photos.nphotos_median",
+    "listing_photos.nphotos_75_perc"
+  ],
+  "dimensions": [
+    "listing_photos.category_id"
+  ],
+  "order": {
+    "listing_photos.category_id": "asc"
+  },
+  "timezone": "UTC"
+}

@@ -1,0 +1,8 @@
+{
+  "measures": ["car_sales.lifetime"],
+  "filters": [
+    { "member": "car_sales.sale_time", "operator": "afterOrOnDate", "values": ["2026-01-01"] },
+    { "member": "car_sales.new_type", "operator": "equals", "values": ["0"] }
+  ],
+  "timezone": "UTC"
+}

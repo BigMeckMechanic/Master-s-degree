@@ -1,0 +1,9 @@
+{
+  "measures": [
+    "dealer_listing_distribution.bulls_num_10_perc",
+    "dealer_listing_distribution.bulls_num_35_perc",
+    "dealer_listing_distribution.bulls_num_median",
+    "dealer_listing_distribution.bulls_num_75_perc"
+  ],
+  "timezone": "UTC"
+}

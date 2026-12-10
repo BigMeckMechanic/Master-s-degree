@@ -1,0 +1,17 @@
+{
+  "measures": ["car_sales.lifetime"],
+  "dimensions": ["car_sales.new_type"],
+  "timeDimensions": [
+    {
+      "dimension": "car_sales.sale_time",
+      "granularity": "month"
+    }
+  ],
+  "filters": [
+    { "member": "car_sales.sale_time", "operator": "afterOrOnDate", "values": ["2025-01-01"] },
+    { "member": "car_sales.sale_time", "operator": "beforeDate", "values": ["2026-01-01"] },
+    { "member": "car_sales.new_type", "operator": "equals", "values": ["0", "1"] }
+  ],
+  "timezone": "UTC",
+  "order": { "car_sales.sale_time": "asc", "car_sales.new_type": "asc" }
+}

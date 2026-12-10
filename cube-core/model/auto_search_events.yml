@@ -1,0 +1,23 @@
+{% set events = source_table('DRANIKI_TABLE') %}
+{% if events %}
+cubes:
+  - name: auto_search_events
+    sql: |
+      SELECT eventdate, inserttime, ring, myid, section, category, action, label, extra,
+        CASE WHEN section = 'auto' AND category = 'Поиск объявлений'
+          AND action = 'Сортировка' AND label = 'с низкой ценой' THEN ring END AS low_price_ring
+      FROM {{ events | safe }}
+      WHERE project = 'drom_auto'
+
+    dimensions:
+      - name: event_date
+        sql: eventdate
+        type: time
+
+    measures:
+      - name: low_price_share
+        sql: "CAST({{ distinct_count('{CUBE}.low_price_ring') | safe }} AS {% if listing_count_is_exact() %}double precision{% else %}double{% endif %}) / NULLIF({{ distinct_count('{CUBE}.ring') | safe }}, 0)"
+        type: number
+{% else %}
+cubes: []
+{% endif %}

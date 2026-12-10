@@ -1,0 +1,14 @@
+{
+  "measures": [
+    "listing_descriptions.descr_len_35_perc",
+    "listing_descriptions.descr_len_median",
+    "listing_descriptions.descr_len_75_perc"
+  ],
+  "dimensions": [
+    "listing_descriptions.category_id"
+  ],
+  "order": {
+    "listing_descriptions.category_id": "asc"
+  },
+  "timezone": "UTC"
+}

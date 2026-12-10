@@ -1,0 +1,29 @@
+{% set events = source_table('DRANIKI_TABLE') %}
+{% if events %}
+cubes:
+  - name: search_filter_parameters
+    sql: |
+      SELECT e.eventdate, e.ring, t.param
+      FROM {auto_search_events.sql()} AS e
+      {{ search_parameters_join() | safe }}
+      WHERE e.section = 'auto' AND e.category = 'Параметры поиска'
+        AND e.action = 'Нажатие' AND e.label = 'Показать объявления'
+        AND t.param != 'count_bulls'
+        AND ((t.param LIKE 'count_%' AND t.val != '0') OR t.param NOT LIKE 'count_%')
+
+    dimensions:
+      - name: param
+        sql: param
+        type: string
+
+      - name: event_date
+        sql: eventdate
+        type: time
+
+    measures:
+      - name: num_rings
+        sql: "{{ distinct_count('{CUBE}.ring') | safe }}"
+        type: number
+{% else %}
+cubes: []
+{% endif %}
